@@ -53,3 +53,45 @@ test("agency staff do not inherit a different agency's clients", () => {
   assert.equal(allowed.includes("other-client"), false);
   assert.equal(allowed.includes("eastc"), true);
 });
+
+import { createClient } from "@supabase/supabase-js";
+import { loadSupabaseWorkspace } from "@/lib/automation/persist";
+import { commandCentreOrgId } from "./scope";
+import type { WorkspaceResolution } from "./types";
+
+test("command centre chooses only a real, reachable active workspace", () => {
+  const first = { ...agency, id: "00000000-0000-4000-8000-000000000001" };
+  const second = { ...eastc, id: "00000000-0000-4000-8000-000000000002" };
+  const resolution = {
+    mode: "member", scoped: true, requiresLogin: false, role: "agency_owner",
+    active: first, workspaces: [first, second],
+  } as WorkspaceResolution;
+  assert.equal(commandCentreOrgId(resolution), first.id);
+  assert.equal(commandCentreOrgId({ ...resolution, active: second }), second.id);
+  assert.equal(commandCentreOrgId({ ...resolution, requiresLogin: true }), null);
+  assert.equal(commandCentreOrgId({ ...resolution, role: null }), null);
+  assert.equal(commandCentreOrgId({ ...resolution, workspaces: [first], active: second }), null);
+  assert.equal(commandCentreOrgId({ ...resolution, active: agency }), null);
+});
+
+test("switching workspaces scopes every automation read before results are returned", async () => {
+  const seen: string[] = [];
+  const orgs = ["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"];
+  const client = createClient("https://synthetic.example.invalid", "synthetic", {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: async (input) => {
+      const url = new URL(String(input));
+      const org = url.searchParams.get("org_id")?.replace(/^eq\./, "") ?? "";
+      seen.push(org);
+      const data = url.pathname.endsWith("/crm_leads") ? [{ id: org, org_id: org, name: "Fictional" }] : [];
+      return Response.json(data);
+    } },
+  });
+  for (const org of orgs) {
+    seen.length = 0;
+    const next = await loadSupabaseWorkspace(client, org);
+    assert.deepEqual(next.state.leads.map((lead) => lead.id), [org]);
+    assert.equal(seen.length, 13);
+    assert.ok(seen.every((value) => value === org));
+  }
+});

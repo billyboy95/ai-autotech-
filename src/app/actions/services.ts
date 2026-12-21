@@ -19,6 +19,10 @@ export async function requestServiceQuote(_state: QuoteActionState, formData: Fo
   if (String(formData.get("_honey") || "").trim()) {
     return { ok: true, message: "Thanks. We have the request." };
   }
+  const requestId = String(formData.get("request_id") || "");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
+    return { ok: false, message: "Reload the form and try again." };
+  }
   const leadId = nid();
   const quoteId = randomUUID();
   const acceptToken = randomBytes(32).toString("hex");
@@ -36,7 +40,8 @@ export async function requestServiceQuote(_state: QuoteActionState, formData: Fo
   });
   if (!built.ok) return { ok: false, message: built.error };
   const orgId = await publicIntakeOrgId();
-  const saved = await callServiceRpc("create_service_enquiry", {
+  const saved = await callServiceRpc("create_service_enquiry_once", {
+    p_request_id: requestId,
     p_org: orgId,
     p_lead_id: leadId,
     p_quote_id: quoteId,
@@ -52,7 +57,7 @@ export async function requestServiceQuote(_state: QuoteActionState, formData: Fo
     return { ok: false, message: "Quote storage is not configured. Email Willem@aiautotech.co.za and we will take it from here." };
   }
   if (saved.error) {
-    const missing = /does not exist|schema cache|create_service_enquiry/i.test(saved.error.message);
+    const missing = saved.error.code === "PGRST202" || saved.error.code === "42883";
     return {
       ok: false,
       message: missing
@@ -60,10 +65,17 @@ export async function requestServiceQuote(_state: QuoteActionState, formData: Fo
         : "Could not save the quote. Please try again or email Willem@aiautotech.co.za.",
     };
   }
+  const result = saved.data as { ok?: boolean; code?: string; token?: string } | null;
+  if (result?.code === "request_conflict") {
+    return { ok: false, message: "This request was already saved. Reload the form to submit a new enquiry." };
+  }
+  if (result?.ok !== true || typeof result.token !== "string" || !/^[a-f0-9]{64}$/.test(result.token)) {
+    return { ok: false, message: "Could not confirm the quote. Retry this request or email Willem@aiautotech.co.za." };
+  }
   return {
     ok: true,
     message: `Quote request saved for ${built.package.name}. The quote starts at the confirmed price. Nothing was charged.`,
-    acceptPath: `/quotes/${acceptToken}`,
+    acceptPath: `/quotes/${result.token}`,
   };
 }
 

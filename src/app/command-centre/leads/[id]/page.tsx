@@ -14,6 +14,10 @@ import { LeadAuditReport } from "@/components/funnel/lead-audit-report";
 import { auditToSetup, recommendTeam } from "@/lib/bots/recommend";
 import { newShareToken } from "@/lib/bots/share-token";
 import { ensureAuditShareToken } from "@/server/workers/with-org";
+import { createStaffQuote } from "@/app/actions/staff-quotes";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { staffQuoteOrg } from "@/lib/services/staff-quote";
+import { formatPackageZar, servicePackage, SERVICE_PACKAGES } from "@/lib/services/catalog";
 import { loadLeadReport } from "@/lib/funnel/load";
 
 export const dynamic = "force-dynamic";
@@ -23,13 +27,20 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function LeadDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ quote?: string }> }) {
   const { id } = await params;
   const { workspace, sendingEnabled, tenant } = await loadCommandData();
   const brand = presentWorkspace(tenant.active);
   const sender = brand.showPlatformName ? "Billy from AI AutoTech" : brand.senderName || brand.productName;
   const lead = workspace.state.leads.find((item) => item.id === id);
   if (!lead) notFound();
+  const quoteOrg = staffQuoteOrg(tenant);
+  const quoteNotice = (await searchParams).quote;
+  const serviceQuotes = quoteOrg
+    ? await (await createSupabaseServerClient()).from("service_quotes")
+        .select("id,package_code,amount_cents,status").eq("org_id", quoteOrg).eq("lead_id", lead.id)
+        .order("created_at", { ascending: false })
+    : null;
 
   const activities = workspace.state.activities
     .filter((item) => item.leadId === id)
@@ -104,6 +115,30 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             ) : null}
           </div>
         </header>
+
+        {serviceQuotes && !serviceQuotes.error && (
+          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="font-display text-lg font-bold text-[#0B1F3A]">Service quotes</h2>
+            {quoteNotice === "unavailable" && <p role="alert">Could not save the quote. Check the lead email and try again.</p>}
+            {quoteNotice === "saved" && serviceQuotes.data.length > 0 && <p role="status">Quote saved. Nothing was sent or charged.</p>}
+            {serviceQuotes.data.map((item) => (
+              <p key={item.id} className="mt-2 text-sm">
+                {servicePackage(item.package_code)?.name ?? "Service quote"} · {formatPackageZar(item.amount_cents)} · {item.status}
+              </p>
+            ))}
+            {serviceQuotes.data.length === 0 && lead.email && (
+              <form action={createStaffQuote.bind(null, lead.id)} className="mt-3 flex flex-wrap items-center gap-3">
+                <label className="text-sm">Package{" "}
+                  <select name="package_code" required className="rounded-md border px-2 py-2">
+                    <option value="">Select package</option>
+                    {SERVICE_PACKAGES.map((pack) => <option key={pack.code} value={pack.code}>{pack.name}</option>)}
+                  </select>
+                </label>
+                <button className="rounded-md bg-blue-700 px-3 py-2 text-sm text-white">Save quote</button>
+              </form>
+            )}
+          </section>
+        )}
 
         {recommendation ? (
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">

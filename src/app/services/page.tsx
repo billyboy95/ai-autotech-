@@ -1,9 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { PublicPageShell } from "@/components/public-page-shell";
 import { ServiceEnquiryForm } from "@/components/services/enquiry-form";
 import { OFFER_PACKAGES, OFFER_SERVICES } from "@/lib/brand/catalog";
 import { BUSINESS_EMAIL } from "@/lib/brand/contact";
 import { packageWhatsAppHref } from "@/lib/brand/whatsapp";
 import { packagePriceLabel, SERVICE_PACKAGES } from "@/lib/services/catalog";
+
+export const dynamic = "force-dynamic";
 
 export default function ServicesPage() {
   return (
@@ -50,7 +53,7 @@ export default function ServicesPage() {
           </p>
         </div>
         <div className="rounded-md border border-slate-200 bg-white p-5 shadow-sm">
-          <ServiceEnquiryForm />
+          <ServiceEnquiryForm requestId={randomUUID()} />
         </div>
       </section>
     </PublicPageShell>

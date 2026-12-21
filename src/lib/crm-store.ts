@@ -209,15 +209,16 @@ async function listClassic(client: SupabaseClient, orgId: string | null) {
   ]);
 }
 
-export async function readCrm(orgId?: string | null): Promise<CrmData> {
+export async function readCrm(orgId?: string | null, options?: { strictScope: boolean }): Promise<CrmData> {
   const requested = orgId === undefined ? await resolveWriteOrgId() : usableOrgId(orgId);
+  if (options?.strictScope && !requested) throw new Error("Select a workspace to read the command centre.");
   const reader = await signedInClient();
   if (!reader) {
     throw new Error("Sign in to read the command centre.");
   }
 
   let rows = await listClassic(reader, requested);
-  if (requested && rows.some((row) => missingOrgColumn(row.error))) {
+  if (!options?.strictScope && requested && rows.some((row) => missingOrgColumn(row.error))) {
     rows = await listClassic(reader, null);
   }
 
@@ -228,12 +229,13 @@ export async function readCrm(orgId?: string | null): Promise<CrmData> {
   throwQuery(invoices.error, "crm_invoices");
 
   const seededOrg = rows.some((row) => missingOrgColumn(row.error)) ? null : requested;
-  return ensureSeed(reader, {
+  const data = {
     leads: ((leads.data ?? []) as unknown as Lead[]).map(asLead),
     clients: ((clients.data ?? []) as unknown as Client[]).map(asClient),
     jobs: ((jobs.data ?? []) as unknown as Job[]).map(asJob),
     invoices: ((invoices.data ?? []) as unknown as Invoice[]).map(asInvoice),
-  }, seededOrg);
+  };
+  return options?.strictScope ? data : ensureSeed(reader, data, seededOrg);
 }
 
 async function insertOne(table: string, row: Record<string, unknown>, client?: SupabaseClient) {

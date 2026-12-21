@@ -30,7 +30,6 @@ const LEAD_ID = "lead-ndlovu";
 const SHARE = "ab".repeat(32);
 const IP = "e".repeat(64);
 const NOW = "2026-10-06T08:00:00.000Z";
-const SLOT = "2026-11-10T07:00:00.000Z";
 const CONSENT = marketingConsentText("AI AutoTech");
 
 function migration(name: string) {
@@ -320,9 +319,14 @@ test("the release funnel walks audit, booking, trial, won, onboarding, and commi
   );
   assert.equal(calendar.rows[0].result.sent, false);
   const slug = String(calendar.rows[0].result.slug);
+  // The booking RPC rejects slots in the past. Use the next Tuesday at 09:00 SAST.
+  const slot = new Date();
+  const daysUntilTuesday = (2 - slot.getUTCDay() + 7) % 7 || 7;
+  slot.setUTCDate(slot.getUTCDate() + daysUntilTuesday);
+  slot.setUTCHours(7, 0, 0, 0);
   const booked = await db.query<{ result: { ok: boolean; lead_id: string; appointment_id: string } }>(
     `select public.book_public_appointment($1, $2::timestamptz, $3, $4, $5, true, $6) as result`,
-    [slug, SLOT, mirror.name, mirror.phone, mirror.email, "I agree that this workspace may store my name and contact details to book this results call."],
+    [slug, slot.toISOString(), mirror.name, mirror.phone, mirror.email, "I agree that this workspace may store my name and contact details to book this results call."],
   );
   assert.equal(booked.rows[0].result.ok, true);
   assert.equal(booked.rows[0].result.lead_id, LEAD_ID);

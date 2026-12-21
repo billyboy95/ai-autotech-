@@ -93,7 +93,6 @@ export async function callServiceRpc(fn: string, args: Record<string, unknown>) 
     "start_free_trial",
     "expire_free_trials",
     "create_service_enquiry",
-    "create_service_enquiry_once",
     "apply_income_payment",
     "start_aios_membership",
   ]);

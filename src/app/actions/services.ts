@@ -1,13 +1,13 @@
 "use server";
 
 import { randomBytes, randomUUID } from "node:crypto";
-import { nid } from "@/lib/crm-store";
+import { matchingQuoteToken, serviceEnquiryIds } from "@/lib/services/enquiry-replay.mjs";
 import { buildServiceEnquiry } from "@/lib/services/enquiry";
 import { membershipTier } from "@/lib/membership/tiers";
 import { payfastMode } from "@/lib/payfast/config";
 import { splitPersonName } from "@/lib/aios/public-intake";
 import { subscriptionCheckout, type PayfastCheckout } from "@/lib/payfast/checkout";
-import { callServiceRpc, publicIntakeOrgId } from "@/server/workers/with-org";
+import { callServiceRpc, publicIntakeOrgId, withOrg } from "@/server/workers/with-org";
 
 export type QuoteActionState = {
   ok: boolean;
@@ -23,8 +23,12 @@ export async function requestServiceQuote(_state: QuoteActionState, formData: Fo
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
     return { ok: false, message: "Reload the form and try again." };
   }
-  const leadId = nid();
-  const quoteId = randomUUID();
+  const orgId = await publicIntakeOrgId();
+  const ids = serviceEnquiryIds(requestId, orgId);
+  if (!orgId || !ids) {
+    return { ok: false, message: "Quote storage is not configured. Email Willem@aiautotech.co.za and we will take it from here." };
+  }
+  const { leadId, quoteId } = ids;
   const acceptToken = randomBytes(32).toString("hex");
   const built = buildServiceEnquiry({
     leadId,
@@ -39,9 +43,7 @@ export async function requestServiceQuote(_state: QuoteActionState, formData: Fo
     ord: -Math.floor(Date.now() / 1000),
   });
   if (!built.ok) return { ok: false, message: built.error };
-  const orgId = await publicIntakeOrgId();
-  const saved = await callServiceRpc("create_service_enquiry_once", {
-    p_request_id: requestId,
+  const saved = await callServiceRpc("create_service_enquiry", {
     p_org: orgId,
     p_lead_id: leadId,
     p_quote_id: quoteId,
@@ -56,7 +58,14 @@ export async function requestServiceQuote(_state: QuoteActionState, formData: Fo
   if (!saved.configured) {
     return { ok: false, message: "Quote storage is not configured. Email Willem@aiautotech.co.za and we will take it from here." };
   }
-  if (saved.error) {
+  let token: string | null = null;
+  if (saved.error?.code === "23505") {
+    const existing = await withOrg(orgId).from("service_quotes")
+      .select("org_id,id,lead_id,package_code,contact_name,email,phone,company,message,accept_token")
+      .eq("id", quoteId).eq("lead_id", leadId).maybeSingle();
+    if (!existing.error) token = matchingQuoteToken(existing.data, { ...built.quote, org_id: orgId });
+    if (!token) return { ok: false, message: "Could not confirm this request. Reload the form or email Willem@aiautotech.co.za." };
+  } else if (saved.error) {
     const missing = saved.error.code === "PGRST202" || saved.error.code === "42883";
     return {
       ok: false,
@@ -64,18 +73,17 @@ export async function requestServiceQuote(_state: QuoteActionState, formData: Fo
         ? "The services catalogue is not on the database yet. Nothing was charged. Email Willem@aiautotech.co.za."
         : "Could not save the quote. Please try again or email Willem@aiautotech.co.za.",
     };
+  } else {
+    const result = saved.data as { ok?: boolean; token?: string; lead_id?: string; quote_id?: string } | null;
+    if (result?.ok === true && result.token === acceptToken && result.lead_id === leadId && result.quote_id === quoteId) token = acceptToken;
   }
-  const result = saved.data as { ok?: boolean; code?: string; token?: string } | null;
-  if (result?.code === "request_conflict") {
-    return { ok: false, message: "This request was already saved. Reload the form to submit a new enquiry." };
-  }
-  if (result?.ok !== true || typeof result.token !== "string" || !/^[a-f0-9]{64}$/.test(result.token)) {
+  if (!token) {
     return { ok: false, message: "Could not confirm the quote. Retry this request or email Willem@aiautotech.co.za." };
   }
   return {
     ok: true,
     message: `Quote request saved for ${built.package.name}. The quote starts at the confirmed price. Nothing was charged.`,
-    acceptPath: `/quotes/${result.token}`,
+    acceptPath: `/quotes/${token}`,
   };
 }
 

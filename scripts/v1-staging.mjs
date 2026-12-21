@@ -29,7 +29,7 @@ if (cmd === 'env') {
     '20261016120000_phase2c_snapshots.sql',
     '20261115120000_income_streams.sql',
   ]) process.stdout.write(readFileSync(join(path,file), 'utf8') + '\n');
-  for (const file of readdirSync(path).filter(f => /^\d{14}_(service_enquiry_idempotency|staff_quotes?)\.sql$/.test(f)).sort()) {
+  for (const file of readdirSync(path).filter(f => /^\d{14}_(staff_quotes?)\.sql$/.test(f)).sort()) {
     process.stdout.write(readFileSync(join(path,file), 'utf8') + '\n');
   }
   process.stdout.write("notify pgrst, 'reload schema';\n");

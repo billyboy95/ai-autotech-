@@ -24,9 +24,9 @@ export function WorkspaceSwitcher({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <label className="grid gap-1 text-xs font-semibold text-slate-500">
-        Workspace
+        Select workspace
         <select
-          aria-label="Workspace"
+          aria-label="Select workspace"
           value={activeSlug}
           onChange={(event) => {
             const slug = event.target.value;

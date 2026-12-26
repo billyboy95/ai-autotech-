@@ -43,24 +43,28 @@ export async function loadSupabaseWorkspace(supabase: SupabaseClient, orgId: str
   automationReady: boolean;
   setupError: string | null;
 }> {
-  const leads = await supabase.from("crm_leads").select("*").order("ord", { ascending: true });
+  const select = (table: string) => {
+    const query = supabase.from(table).select("*");
+    return orgId ? query.eq("org_id", orgId) : query;
+  };
+  const leads = await select("crm_leads").order("ord", { ascending: true });
   if (leads.error) {
     throw new Error(`Could not read crm_leads: ${leads.error.message}`);
   }
 
   const [activities, outbox, templates, settings, handovers, tasks, quotes, social, campaigns, prospects, clicks, suppressions] = await Promise.all([
-    supabase.from("crm_lead_activity").select("*").order("created_at", { ascending: true }),
-    supabase.from("crm_outbox").select("*").order("scheduled_for", { ascending: true }),
-    supabase.from("crm_message_templates").select("*"),
-    supabase.from("crm_automation_settings").select("*").eq("id", "default").maybeSingle(),
-    supabase.from("crm_handovers").select("*"),
-    supabase.from("crm_onboarding_tasks").select("*").order("ord", { ascending: true }),
-    supabase.from("crm_quote_placeholders").select("*"),
-    supabase.from("crm_social_posts").select("*").order("scheduled_for", { ascending: true }),
-    supabase.from("crm_campaigns").select("*").order("created_at", { ascending: false }),
-    supabase.from("crm_prospects").select("*").order("created_at", { ascending: false }),
-    supabase.from("crm_social_clicks").select("*").order("created_at", { ascending: true }),
-    supabase.from("crm_suppressions").select("*").order("created_at", { ascending: true }),
+    select("crm_lead_activity").order("created_at", { ascending: true }),
+    select("crm_outbox").order("scheduled_for", { ascending: true }),
+    select("crm_message_templates"),
+    select("crm_automation_settings").eq("id", "default").maybeSingle(),
+    select("crm_handovers"),
+    select("crm_onboarding_tasks").order("ord", { ascending: true }),
+    select("crm_quote_placeholders"),
+    select("crm_social_posts").order("scheduled_for", { ascending: true }),
+    select("crm_campaigns").order("created_at", { ascending: false }),
+    select("crm_prospects").order("created_at", { ascending: false }),
+    select("crm_social_clicks").order("created_at", { ascending: true }),
+    select("crm_suppressions").order("created_at", { ascending: true }),
   ]);
 
   const coreError =

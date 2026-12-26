@@ -21,10 +21,11 @@ function Submit() {
   );
 }
 
-export function ServiceEnquiryForm() {
+export function ServiceEnquiryForm({ requestId }: { requestId: string }) {
   const [state, action] = useActionState(requestServiceQuote, initial);
   return (
     <form action={action} className="grid gap-4">
+      <input type="hidden" name="request_id" value={requestId} />
       <p className="rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700">Prices exclude VAT. Nothing is charged on this form.</p>
       <label className="grid gap-2 text-sm font-medium text-slate-700">
         Package

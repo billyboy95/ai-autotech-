@@ -6,6 +6,7 @@ import { loadViewerWorkspace, type Workspace } from "@/lib/automation/service";
 import type { CrmData } from "@/lib/crm-store";
 import { readCrm } from "@/lib/crm-store";
 import { safeResolveWorkspace } from "@/lib/tenant/context";
+import { commandCentreOrgId } from "@/lib/tenant/scope";
 import type { WorkspaceResolution } from "@/lib/tenant/types";
 
 const DEMO_CLASSIC: CrmData = {
@@ -78,7 +79,8 @@ export async function loadCommandData(): Promise<{
       tenant,
     };
   }
-  if (tenant.requiresLogin || !tenant.role || (tenant.brandLocked && tenant.workspaces.length === 0)) {
+  const orgId = commandCentreOrgId(tenant);
+  if (!orgId) {
     return {
       workspace: EMPTY_WORKSPACE,
       classic: EMPTY_CLASSIC,
@@ -87,11 +89,9 @@ export async function loadCommandData(): Promise<{
     };
   }
 
-  const lockedOrgId =
-    tenant.brandLocked && !tenant.active.id.startsWith("preview-") ? tenant.active.id : null;
   let workspace: Workspace;
   try {
-    workspace = await loadViewerWorkspace(lockedOrgId);
+    workspace = await loadViewerWorkspace(orgId);
   } catch (error) {
     console.error("automation workspace load failed", error);
     workspace = {
@@ -104,8 +104,7 @@ export async function loadCommandData(): Promise<{
   let classic = workspace.demo ? DEMO_CLASSIC : EMPTY_CLASSIC;
   if (!workspace.demo) {
     try {
-      const orgId = tenant.scoped && !tenant.active.id.startsWith("preview-") ? tenant.active.id : null;
-      classic = await readCrm(orgId);
+      classic = await readCrm(orgId, { strictScope: true });
     } catch (error) {
       console.error("classic crm load failed", error);
       classic = EMPTY_CLASSIC;

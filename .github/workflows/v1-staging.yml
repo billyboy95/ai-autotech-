@@ -1,0 +1,56 @@
+name: Isolated V1 staging
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staging:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      AUTOMATION_SEND_ENABLED: 'false'
+      PAYFAST_MODE: sandbox
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      OWNER_EMAILS: qa-owner@example.invalid
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: '2.67.1'
+      - name: Start isolated database
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The repo uses a historical manual migration order and duplicate
+          # timestamps. Do not run its whole tree automatically.
+          mv supabase/migrations "$RUNNER_TEMP/aios-migrations"
+          supabase init
+          sed -i 's/^project_id = .*/project_id = "aios-v1-staging"/' supabase/config.toml
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,supavisor
+          supabase status -o json > "$RUNNER_TEMP/aios-local-status.json"
+          node scripts/v1-staging.mjs env >> "$GITHUB_ENV"
+          node scripts/v1-staging.mjs schema "$RUNNER_TEMP/aios-migrations" > "$RUNNER_TEMP/aios-staging.sql"
+          docker exec -i supabase_db_aios-v1-staging psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres < "$RUNNER_TEMP/aios-staging.sql"
+      - run: npm ci
+      - run: npm run build
+      - name: Verify production-mode app on isolated staging
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false playwright@1.58.0
+          npx playwright install --with-deps chromium
+          npm run start -- --hostname 127.0.0.1 > "$RUNNER_TEMP/aios-app.log" 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          for n in $(seq 1 45); do
+            if curl --fail --silent http://localhost:3000/login >/dev/null; then break; fi
+            if [ "$n" = 45 ]; then tail -80 "$RUNNER_TEMP/aios-app.log"; exit 1; fi
+            sleep 2
+          done
+          node scripts/v1-staging.mjs test
+      - if: always()
+        run: supabase stop --no-backup

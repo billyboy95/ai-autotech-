@@ -29,11 +29,11 @@ export function clientPlatformDecision(input: {
     return {
       allowed: true,
       gated: false,
-      reason: input.status == null ? "No AIOS membership is on file for this workspace." : "Checkout is still pending. Access is unchanged.",
+      reason: input.status == null ? "No AIATOS membership is on file for this workspace." : "Checkout is still pending. Access is unchanged.",
     };
   }
   if (membershipGrantsPlatform(input.status)) {
-    return { allowed: true, gated: true, reason: "AIOS membership is active." };
+    return { allowed: true, gated: true, reason: "AIATOS membership is active." };
   }
-  return { allowed: false, gated: true, reason: "Platform access needs an active AIOS membership." };
+  return { allowed: false, gated: true, reason: "Platform access needs an active AIATOS membership." };
 }

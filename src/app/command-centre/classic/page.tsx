@@ -5,7 +5,7 @@ import { getDashboardData } from "@/lib/dashboard-data";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Classic Command Centre",
+  title: "Classic AIATOS",
   description: "The original operating dashboard.",
   robots: { index: false, follow: false, nocache: true },
 };

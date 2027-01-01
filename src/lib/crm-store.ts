@@ -151,7 +151,7 @@ async function signedInClient(): Promise<SupabaseClient | null> {
 async function openWriter(): Promise<SupabaseClient> {
   const user = await signedInClient();
   if (user) return user;
-  throw new Error("Sign in to change the command centre.");
+  throw new Error("Sign in to change AIATOS.");
 }
 
 async function resolveWriteOrgId(): Promise<string | null> {
@@ -211,10 +211,10 @@ async function listClassic(client: SupabaseClient, orgId: string | null) {
 
 export async function readCrm(orgId?: string | null, options?: { strictScope: boolean }): Promise<CrmData> {
   const requested = orgId === undefined ? await resolveWriteOrgId() : usableOrgId(orgId);
-  if (options?.strictScope && !requested) throw new Error("Select a workspace to read the command centre.");
+  if (options?.strictScope && !requested) throw new Error("Select a workspace to read AIATOS.");
   const reader = await signedInClient();
   if (!reader) {
-    throw new Error("Sign in to read the command centre.");
+    throw new Error("Sign in to read AIATOS.");
   }
 
   let rows = await listClassic(reader, requested);

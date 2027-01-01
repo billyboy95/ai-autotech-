@@ -31,7 +31,7 @@ export async function CommandShell({
     return (
       <main className="grid min-h-screen place-items-center bg-[#F3F4F6] px-4">
         <section className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2563EB]">Command centre</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2563EB]">AIATOS</p>
           <h1 className="mt-2 font-display text-2xl font-bold text-[#0B1F3A]">This login is not on a workspace yet</h1>
           <p className="mt-3 text-sm leading-6 text-slate-600">
             {tenant.userEmail ? `${tenant.userEmail} is signed in. ` : ""}

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export const PWA_THEME_COLOR = "#0B1F3A";
 export const PWA_BACKGROUND_COLOR = "#F3F4F6";
-export const PWA_APP_NAME = "AI AutoTech / AIOS";
-export const PWA_SHORT_NAME = "AIOS";
+export const PWA_APP_NAME = "AIATOS";
+export const PWA_SHORT_NAME = "AIATOS";
 export const PWA_START_URL = "/command-centre";
 
 /** Web app manifest for the command centre. No store listing is attached. */
@@ -11,7 +11,7 @@ export function aiosWebManifest(): MetadataRoute.Manifest {
   return {
     name: PWA_APP_NAME,
     short_name: PWA_SHORT_NAME,
-    description: "AI AutoTech command centre (AIOS). Install from the phone browser. No store listing is live.",
+    description: "AIATOS. Install from the phone browser. No store listing is live.",
     id: PWA_START_URL,
     start_url: PWA_START_URL,
     scope: "/",

@@ -97,7 +97,7 @@ export async function loadCommandData(): Promise<{
     workspace = {
       state: createInitialState(),
       automationReady: false,
-      setupError: tenant.brandLocked ? null : error instanceof Error ? error.message : "Command centre data is unavailable.",
+      setupError: tenant.brandLocked ? null : error instanceof Error ? error.message : "AIATOS data is unavailable.",
       demo: false,
     };
   }

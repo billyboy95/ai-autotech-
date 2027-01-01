@@ -56,7 +56,7 @@ export async function loadWorkspace(orgId?: string | null): Promise<Workspace> {
 export async function loadViewerWorkspace(orgId?: string | null): Promise<Workspace> {
   if (isDemoMode()) return demoWorkspace();
   const supabase = await viewerClient();
-  if (!supabase) throw new Error("Sign in to open the command centre.");
+  if (!supabase) throw new Error("Sign in to open AIATOS.");
   return presentLoaded(await loadSupabaseWorkspace(supabase, orgId ?? null));
 }
 
@@ -210,7 +210,7 @@ export async function mutateWorkspace(change: (state: AutomationState) => Automa
     return after;
   }
   const supabase = await viewerClient();
-  if (!supabase) throw new Error("Sign in to change the command centre.");
+  if (!supabase) throw new Error("Sign in to change AIATOS.");
   const workspace = presentLoaded(await loadSupabaseWorkspace(supabase, null));
   if (!workspace.automationReady) {
     throw new Error(workspace.setupError || `Apply ${MIGRATION_FILE} before changing automation data.`);

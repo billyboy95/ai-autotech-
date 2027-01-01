@@ -49,10 +49,10 @@ export function WorkspaceSettingsForm({
         </div>
         <label className="flex items-center gap-2 text-sm text-slate-700">
           <input name="showPlatformName" type="checkbox" defaultChecked={workspace.branding.showPlatformName} disabled={readOnly} />
-          Show AI AutoTech on this workspace
+          Show AIATOS on this workspace
         </label>
         <p className="text-sm text-slate-500">
-          Client workspaces leave this off. The login page, command centre mark, and email sender name then use this workspace. A real hostname is added in Vercel later. Until then, /d/your.host.test/login is the preview path.
+          Client workspaces leave this off. The login page, AIATOS mark, and email sender name then use this workspace. A real hostname is added in Vercel later. Until then, /d/your.host.test/login is the preview path.
         </p>
         <label className="flex items-center gap-2 text-sm text-slate-700">
           <input name="sendingEnabled" type="checkbox" defaultChecked={workspace.sendingEnabled} disabled={!canToggleSending || readOnly} />

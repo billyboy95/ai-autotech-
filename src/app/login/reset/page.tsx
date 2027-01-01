@@ -12,7 +12,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthCard
       title="Choose a new password"
-      body="Use the link from your email so this page has a session, then save a new password. You will land in the command centre."
+      body="Use the link from your email so this page has a session, then save a new password. You will land in AIATOS."
     >
       <ResetPasswordForm />
       <p className="mt-4 text-sm text-slate-500">

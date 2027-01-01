@@ -620,7 +620,7 @@ test("inbox, conversation AI, calendars, reviews, referrals, and public pages re
     const install = await fetch(`http://127.0.0.1:${port}/command-centre/install`, { redirect: "manual" });
     assert.equal(install.status, 200);
     const installHtml = await install.text();
-    assert.match(installHtml, /Install AIOS on your phone/);
+    assert.match(installHtml, /Install AIATOS on your phone/);
     assert.match(installHtml, /iOS Safari/);
     assert.match(installHtml, /Add to Home Screen/);
     assert.match(installHtml, /Android Chrome/);
@@ -637,14 +637,14 @@ test("inbox, conversation AI, calendars, reviews, referrals, and public pages re
     const settingsPage = await fetch(`http://127.0.0.1:${port}/command-centre/settings`, { redirect: "manual" });
     assert.equal(settingsPage.status, 200);
     const settingsPageHtml = await settingsPage.text();
-    assert.match(settingsPageHtml, /Install AIOS on your phone/);
+    assert.match(settingsPageHtml, /Install AIATOS on your phone/);
     assert.match(settingsPageHtml, /Open install steps/);
 
     const manifest = await fetch(`http://127.0.0.1:${port}/manifest.webmanifest`, { redirect: "manual" });
     assert.equal(manifest.status, 200);
     const manifestJson = await manifest.json();
-    assert.equal(manifestJson.name, "AI AutoTech / AIOS");
-    assert.equal(manifestJson.short_name, "AIOS");
+    assert.equal(manifestJson.name, "AIATOS");
+    assert.equal(manifestJson.short_name, "AIATOS");
     assert.equal(manifestJson.start_url, "/command-centre");
     assert.equal(manifestJson.display, "standalone");
     assert.equal(manifestJson.theme_color, "#0B1F3A");

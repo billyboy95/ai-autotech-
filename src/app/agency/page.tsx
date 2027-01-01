@@ -15,7 +15,7 @@ import { AGENCY_SLUG } from "@/lib/tenant/types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Agency",
+  title: { absolute: "Agency | AIATOS" },
   robots: { index: false, follow: false },
 };
 

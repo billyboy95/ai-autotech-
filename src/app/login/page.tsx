@@ -17,8 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
     };
   }
   return {
-    title: "Sign in",
-    description: "Sign in to AI AutoTech.",
+    title: { absolute: "Sign in | AIATOS" },
+    description: "Sign in to AIATOS.",
   };
 }
 

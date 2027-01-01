@@ -4,17 +4,17 @@ export const INSTALL_PLATFORMS = [
   {
     id: "ios",
     label: "iOS Safari",
-    steps: "Open the command centre in Safari, tap Share, then Add to Home Screen.",
+    steps: "Open AIATOS in Safari, tap Share, then Add to Home Screen.",
   },
   {
     id: "android",
     label: "Android Chrome",
-    steps: "Open the command centre in Chrome, open the menu, then choose Install app or Add to Home screen.",
+    steps: "Open AIATOS in Chrome, open the menu, then choose Install app or Add to Home screen.",
   },
   {
     id: "windows",
     label: "Windows",
-    steps: "Open the command centre in Edge or Chrome, then use the browser install icon or the Apps menu to install the PWA.",
+    steps: "Open AIATOS in Edge or Chrome, then use the browser install icon or the Apps menu to install the PWA.",
   },
 ] as const;
 

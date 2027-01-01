@@ -61,7 +61,7 @@ export function CommandCentreDashboard({ data }: { data: DashboardData }) {
       <div className="grid min-h-screen lg:grid-cols-[280px_1fr]">
         <aside className="hidden border-r border-slate-200 bg-[#0B1F3A] p-5 text-white lg:block">
           <div className="mb-8 flex items-center gap-3">
-            <BrandLogo dark compact />
+            <BrandLogo dark compact name="AIATOS" logoUrl="/ai-autotech-logo.jpeg" />
           </div>
           <nav className="space-y-1">
             {dashboardNav.map((item, index) => (
@@ -94,7 +94,7 @@ export function CommandCentreDashboard({ data }: { data: DashboardData }) {
                   AI AutoTech
                 </p>
                 <h1 className="font-display text-2xl font-bold text-[#0B1F3A] md:text-3xl">
-                  Executive Operating System
+                  AIATOS
                 </h1>
                 <p className="mt-1 text-xs font-medium text-slate-500">
                   Data source: {data.dataSource === "supabase" ? "Supabase live queries" : "mock fallback"}

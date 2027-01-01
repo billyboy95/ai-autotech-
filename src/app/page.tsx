@@ -96,7 +96,7 @@ export default function Home() {
                 href="/command-centre"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-5 text-sm font-semibold text-[#0B1F3A] transition hover:border-[#2563EB]"
               >
-                View Command Centre
+                View AIATOS
                 <ExternalLink size={17} />
               </Link>
             </div>

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { resolveRequestBrand } from "@/lib/brand/request";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { PwaRegister } from "@/components/pwa/register";
@@ -7,6 +9,17 @@ import { safeResolveWorkspace } from "@/lib/tenant/context";
 import { readOrgMembershipStatus } from "@/server/workers/membership-status";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await resolveRequestBrand();
+  if (brand && !brand.showPlatformName) return {};
+  return {
+    title: {
+      absolute: "AIATOS",
+      template: "%s | AIATOS",
+    },
+  };
+}
 
 export default async function CommandCentreLayout({ children }: { children: ReactNode }) {
   await requireCrmSession("/command-centre");

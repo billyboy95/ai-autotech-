@@ -208,7 +208,7 @@ test("a report copies submitted figures and does not invent statistics", () => {
   });
   const emptyFacts = sourceFacts(empty);
   assert.match(emptyFacts, /does not estimate one/);
-  assert.match(emptyFacts, /did not name an AIOS agent/);
+  assert.match(emptyFacts, /did not name an AIATOS agent/);
   assert.equal(numbersIn(emptyFacts).size, 0);
   assert.equal(acceptPolish(facts, "Clearer wording about the same 4 hours a week and score 42."), "Clearer wording about the same 4 hours a week and score 42.");
   assert.equal(acceptPolish(facts, "This will save 30% and R15000 a month."), null);

@@ -27,6 +27,6 @@ export function previewReferralDesk(slug: string, origin: string): ReferralDesk 
     rewards: [],
     referrals: [],
     leaderboard: [],
-    shareText: "Join me on AI AutoTech",
+    shareText: "Join me on AIATOS",
   };
 }

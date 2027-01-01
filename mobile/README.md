@@ -2,7 +2,7 @@
 
 This folder is a later wrap for the command centre. It is not a store submission.
 
-The app name is **AI AutoTech / AIOS**. The package id is `za.co.aiautotech.aios`. The Windows identity stub is `AIAutoTech.AIOS`. The start URL is `/command-centre`. The web manifest is `/manifest.webmanifest`.
+The app name is **AIATOS**. The package id is `za.co.aiautotech.aios`. The Windows identity stub is `AIAutoTech.AIOS`. The start URL is `/command-centre`. The web manifest is `/manifest.webmanifest`.
 
 `capacitor.config.json` is a Capacitor stub. `pwabuilder.json` is a PWABuilder stub. Neither file contains a secret, a store token, or a live `server.url`.
 

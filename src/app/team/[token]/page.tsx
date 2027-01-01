@@ -36,7 +36,7 @@ export default async function TeamPage({
     return (
       <main className="min-h-screen bg-[#F3F4F6] px-4 py-10 text-[#111827]">
         <div className="mx-auto grid max-w-2xl gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2563EB]">AIOS</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2563EB]">AIATOS</p>
           <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Sample audit report</h1>
           <p className="text-sm leading-6 text-slate-600">{FIXTURE_COPY}</p>
           <PublicAuditReport
@@ -57,7 +57,7 @@ export default async function TeamPage({
     return (
       <main className="min-h-screen bg-[#F3F4F6] px-4 py-10 text-[#111827]">
         <div className="mx-auto grid max-w-2xl gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2563EB]">AIOS</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2563EB]">AIATOS</p>
           <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Recommended team</h1>
           {recommendation ? (
             <TeamRecommendationView recommendation={recommendation} />

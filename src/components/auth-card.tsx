@@ -20,7 +20,7 @@ export async function AuthCard({
       <section className="w-full max-w-md rounded-md border border-slate-200 bg-white p-6 shadow-sm">
         {copy.showPlatform ? (
           <Link href="/" className="mb-6 flex items-center gap-3">
-            <BrandLogo compact />
+            <BrandLogo compact name="AIATOS" logoUrl="/ai-autotech-logo.jpeg" />
           </Link>
         ) : (
           <div className="mb-6" style={{ color: brand?.primaryColor }}>

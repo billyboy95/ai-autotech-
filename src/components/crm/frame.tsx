@@ -78,11 +78,11 @@ export function CrmFrame({
             {chrome?.showPlatformName === false ? (
               <BrandLogo compact name={chrome.productName} logoUrl={chrome.logoUrl} color={chrome.primaryColor} />
             ) : (
-              <BrandLogo compact />
+              <BrandLogo compact name="AIATOS" logoUrl="/ai-autotech-logo.jpeg" />
             )}
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: chrome?.primaryColor || "#2563EB" }}>
-                Command centre
+                {chrome?.showPlatformName === false ? "Command centre" : "AIATOS"}
               </p>
               <p className="text-sm font-semibold text-slate-700">{chrome?.productName || chrome?.activeName || "Workspace"}</p>
             </div>
@@ -117,7 +117,7 @@ export function CrmFrame({
           </p>
         </div>
         <div className="mx-auto max-w-7xl overflow-x-auto px-4 pb-3">
-        <nav className="grid gap-2" aria-label="AIOS">
+        <nav className="grid gap-2" aria-label={chrome?.showPlatformName === false ? "AIOS" : "AIATOS"}>
           <div className="flex w-max gap-1">
             {sections.map((section) => {
               const href = "href" in section ? section.href : section.links[0][0];

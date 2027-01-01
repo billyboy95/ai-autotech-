@@ -15,10 +15,10 @@ import {
 } from "@/lib/pwa/install";
 import { PWA_APP_NAME, PWA_START_URL, PWA_THEME_COLOR, aiosWebManifest } from "@/lib/pwa/manifest";
 
-test("the web manifest names AIOS and does not point at a store", () => {
+test("the web manifest names AIATOS and does not point at a store", () => {
   const manifest = aiosWebManifest();
   assert.equal(manifest.name, PWA_APP_NAME);
-  assert.equal(manifest.short_name, "AIOS");
+  assert.equal(manifest.short_name, "AIATOS");
   assert.equal(manifest.start_url, PWA_START_URL);
   assert.equal(manifest.display, "standalone");
   assert.equal(manifest.theme_color, PWA_THEME_COLOR);

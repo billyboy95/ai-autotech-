@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { resolveRequestBrand } from "@/lib/brand/request";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { SignupAttribution } from "@/components/referrals/public-forms";
@@ -7,10 +8,13 @@ import { recordReferralClick } from "@/server/workers/referrals";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Sign up",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await resolveRequestBrand();
+  return {
+    title: brand && !brand.showPlatformName ? "Sign up" : { absolute: "Sign up | AIATOS" },
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function SignupPage({
   searchParams,

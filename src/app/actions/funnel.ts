@@ -64,7 +64,7 @@ export async function saveAuditReport(formData: FormData) {
   if (!UUID.test(auditLeadId)) redirect(back);
   const sections = ["gaps", "team", "impact"].map((id) => ({
     id,
-    heading: id === "gaps" ? "Gaps" : id === "team" ? "Recommended AIOS agent team" : "Estimated impact",
+    heading: id === "gaps" ? "Gaps" : id === "team" ? "Recommended AIATOS agent team" : "Estimated impact",
     body: text(formData, `section:${id}`).slice(0, 4000),
   }));
   await supabase

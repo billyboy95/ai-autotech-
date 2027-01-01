@@ -55,7 +55,7 @@ function installShell(appleTitle: string): Metadata {
 }
 
 const platformMetadata: Metadata = {
-  ...installShell("AIOS"),
+  ...installShell("AIATOS"),
   metadataBase: new URL("https://aiautotech.co.za"),
   title: {
     default: "AI AutoTech",

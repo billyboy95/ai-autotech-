@@ -44,7 +44,7 @@ export type AuditReportDraft = {
 
 const GAP_KEY = /gap|problem|pain|struggle|miss|slow|manual|response|unanswered|follow/i;
 const EMPTY_GAPS = "The audit did not list a specific gap. This draft does not invent one.";
-const EMPTY_TEAM = "This audit did not name an AIOS agent. This draft does not pick one.";
+const EMPTY_TEAM = "This audit did not name an AIATOS agent. This draft does not pick one.";
 const EMPTY_IMPACT = "No hour or revenue figure was submitted with this audit. This report does not estimate one.";
 
 function clip(value: string, max: number) {
@@ -147,7 +147,7 @@ export function buildAuditReport(source: AuditSource): AuditReportDraft {
 
   const sections: ReportSection[] = [
     { id: "gaps", heading: "Gaps", body: gaps.length ? gaps.map((line) => `• ${line}`).join("\n") : EMPTY_GAPS },
-    { id: "team", heading: "Recommended AIOS agent team", body: team.length ? team.map((line) => `• ${line}`).join("\n") : EMPTY_TEAM },
+    { id: "team", heading: "Recommended AIATOS agent team", body: team.length ? team.map((line) => `• ${line}`).join("\n") : EMPTY_TEAM },
     {
       id: "impact",
       heading: "Estimated impact",

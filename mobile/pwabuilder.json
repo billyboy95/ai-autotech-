@@ -1,6 +1,6 @@
 {
-  "name": "AI AutoTech / AIOS",
-  "shortName": "AIOS",
+  "name": "AIATOS",
+  "shortName": "AIATOS",
   "startUrl": "/command-centre",
   "manifestUrl": "/manifest.webmanifest",
   "packageId": "za.co.aiautotech.aios",

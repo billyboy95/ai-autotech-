@@ -17,7 +17,7 @@ const EXTRA_PHRASES: Record<string, string[]> = {
   "/command-centre/owner": ["owner bootstrap", "owner attach"],
   "/command-centre/ops-secrets": ["ops secrets", "secrets readiness"],
   "/command-centre/go-live": ["go-live checklist", "go live checklist"],
-  "/command-centre/install": ["install", "install aios"],
+  "/command-centre/install": ["install", "install aios", "install aiatos"],
   "/command-centre/connect-accounts": ["connect accounts"],
   "/command-centre/import-contacts": ["import contacts"],
   "/command-centre/inbox": ["inbox", "messages"],

@@ -151,7 +151,7 @@ export function buildOpsReadiness(input: OpsReadinessInput): OpsCheck[] {
         ? "Optional. Not a go-live blocker. Browser install only. No store listing is live. PWA_INSTALL_SHELL_ENABLED is the string true. An install intent can be stored after step 31 is applied. This checklist does not write one."
         : "Optional. Not a go-live blocker. Browser install only. No store listing is live. PWA_INSTALL_SHELL_ENABLED is unset, so the install page stays fixture-only and writes nothing.",
       href: "/command-centre/install",
-      hrefLabel: "Install AIOS on your phone",
+      hrefLabel: "Install AIATOS on your phone",
     },
     {
       id: "setup-wizard",

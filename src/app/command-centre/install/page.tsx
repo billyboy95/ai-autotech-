@@ -20,7 +20,7 @@ export default async function InstallPage() {
       <section id="pwa-install" data-testid="pwa-install" data-mode={mode} className="grid max-w-3xl gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2563EB]">Browser install</p>
-          <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Install AIOS on your phone</h1>
+          <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Install AIATOS on your phone</h1>
           <p className="mt-2 text-sm text-slate-700">{STORE_LISTING_COPY}</p>
         </div>
         <ol className="grid gap-3">

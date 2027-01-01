@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { resolveRequestBrand } from "@/lib/brand/request";
 import Link from "next/link";
 import { AcceptInvite } from "@/components/accept-invite";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Accept invitation",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await resolveRequestBrand();
+  return {
+    title: brand && !brand.showPlatformName ? "Accept invitation" : { absolute: "Accept invitation | AIATOS" },
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

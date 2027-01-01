@@ -38,10 +38,10 @@ function bodyFor(step: UpsellStep, firstName: string, packageName: string, site:
   const price = "The platform is R299 per month. Agents start from R699 per month. Prices exclude VAT.";
   const link = `${site.replace(/\/$/, "")}/membership`;
   if (step === "day0") {
-    return `Hi ${who}, it's AI AutoTech.\n\nYour ${pack} payment is in. The next step we recommend is AIOS membership.\n\n${price}\n\nMembership: ${link}\n\nQuestions: ${BUSINESS_EMAIL}\n\nThis note is a draft. It has not been sent.`;
+    return `Hi ${who}, it's AI AutoTech.\n\nYour ${pack} payment is in. The next step we recommend is AIATOS membership.\n\n${price}\n\nMembership: ${link}\n\nQuestions: ${BUSINESS_EMAIL}\n\nThis note is a draft. It has not been sent.`;
   }
   if (step === "day2") {
-    return `Hi ${who}, a short note on AIOS membership after the ${pack}.\n\n${price}\n\n${link}\n\n${BUSINESS_EMAIL}\n\nThis note is a draft. It has not been sent.`;
+    return `Hi ${who}, a short note on AIATOS membership after the ${pack}.\n\n${price}\n\n${link}\n\n${BUSINESS_EMAIL}\n\nThis note is a draft. It has not been sent.`;
   }
   return `Hi ${who}, this is the last draft in the membership sequence for the ${pack}.\n\n${price}\n\n${link}\n\n${BUSINESS_EMAIL}\n\nThis note is a draft. It has not been sent.`;
 }
@@ -60,7 +60,7 @@ export function planMembershipUpsell(input: {
   const drafts: UpsellDraft[] = [];
   for (const item of UPSELL_STEPS) {
     const body = bodyFor(item.step, input.firstName, input.packageName, site);
-    const subject = item.step === "day0" ? "AIOS membership after your project" : "AIOS membership";
+    const subject = item.step === "day0" ? "AIATOS membership after your project" : "AIATOS membership";
     if (input.email.trim()) {
       drafts.push({
         step: item.step,
